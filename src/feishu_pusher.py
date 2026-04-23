@@ -22,7 +22,7 @@ class FeishuPusher:
             return content_list
         return content_list[: self.max_preview_items]
 
-    def _build_text(self, report_title: str, content_list: List[Dict], report_path: str) -> str:
+    def _build_text(self, report_title: str, content_list: List[Dict], report_path: str, signals: List[str] = None) -> str:
         preview_items = self._resolve_preview_items(content_list)
         preview_count = len(preview_items)
         lines = [
@@ -42,6 +42,16 @@ class FeishuPusher:
                 ]
             )
 
+        if signals:
+            lines.extend(
+                [
+                    "",
+                    "## 横向信号",
+                ]
+            )
+            for sig in signals:
+                lines.append(f"- {sig}")
+
         lines.extend(
             [
                 "",
@@ -52,14 +62,14 @@ class FeishuPusher:
         )
         return "\n".join(lines)
 
-    def push_report(self, *, report_title: str, content_list: List[Dict], report_path: str) -> None:
+    def push_report(self, *, report_title: str, content_list: List[Dict], report_path: str, signals: List[str] = None) -> None:
         if not self.webhook:
             return
 
         payload = {
             "msg_type": "text",
             "content": {
-                "text": self._build_text(report_title, content_list, report_path)
+                "text": self._build_text(report_title, content_list, report_path, signals)
             },
         }
         request = urllib.request.Request(

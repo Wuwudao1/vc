@@ -208,24 +208,24 @@ class ContentFilter:
         if not filtered_content:
             return []
 
-        topic_counter = Counter(item.get("topic", "Other") for item in filtered_content)
+        topic_counter = Counter(item.get("topic", "其他") for item in filtered_content)
         platform_counter = Counter(item.get("platform", "unknown") for item in filtered_content)
         chinese_counter = sum(1 for item in filtered_content if item.get("extra", {}).get("content_language") == "zh")
 
         signals = []
         top_topic, top_topic_count = topic_counter.most_common(1)[0]
-        signals.append(f"{top_topic} is the densest stream today with {top_topic_count} high-signal items.")
+        signals.append(f"{top_topic} 是今日最密集的主题，共有 {top_topic_count} 条高价值内容。")
 
         top_platform, top_platform_count = platform_counter.most_common(1)[0]
-        signals.append(f"{top_platform.upper()} contributed the most candidates today with {top_platform_count} items.")
+        signals.append(f"{top_platform.upper()} 是今日主要数据来源，共贡献 {top_platform_count} 条内容。")
 
         if chinese_counter:
-            signals.append(f"{chinese_counter} shortlisted items are already Chinese-language, which improves mobile readability.")
+            signals.append(f"{chinese_counter} 条内容已是中文，适合直接手机阅读。")
 
         high_engagement = [item for item in filtered_content if item.get("engagement_total", 0) >= 1000]
         if high_engagement:
             signals.append(
-                f"{len(high_engagement)} items crossed the 1,000-engagement threshold, suggesting unusually strong market attention."
+                f"{len(high_engagement)} 条内容互动量超过 1000，市场关注度异常高。"
             )
 
         return signals

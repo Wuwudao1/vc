@@ -62,11 +62,14 @@ class VCAggregatorAgent:
         )
         filepath = self.report_generator.save_report(report)
 
+        signals = self.filter.derive_signals(summarized)
+
         if self.feishu_pusher.is_enabled():
             self.feishu_pusher.push_report(
                 report_title="VC 信息聚合日报",
                 content_list=summarized,
                 report_path=filepath,
+                signals=signals,
             )
             print("Pushed report to Feishu.")
 
